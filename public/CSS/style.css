@@ -38,3 +38,12 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .footer{width:100%;margin:0;padding:12px 16px}
 .footer-contacts{margin-top:6px}
 @media(max-width:700px){.layout{padding-top:10px;padding-bottom:10px}.version-selector{margin-bottom:10px}.footer{padding:8px 12px;font-size:13px}.footer strong{font-size:15px}.footer-contacts{margin-top:4px;gap:4px 16px}.footer-contacts a{font-size:11px}}
+.welcome-dialog{width:min(420px,calc(100% - 32px));padding:32px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px #0004;text-align:center}
+.welcome-dialog::backdrop{background:#071523b8}
+.welcome-icon{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 18px;border-radius:50%;background:#e5a12a26;color:#b8780e;font-size:25px;font-weight:700}
+.welcome-dialog h1{font-size:22px;line-height:1.25;margin:0 0 10px}
+.welcome-dialog p{margin:0;color:var(--muted);font-size:15px;line-height:1.55}
+.welcome-dialog button{margin-top:24px;padding:11px 28px;border:0;border-radius:7px;background:#142d4c;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer}
+.welcome-dialog button:hover{background:#244b73}
+.dark .welcome-dialog button{background:#e5a12a;color:#142d4c}
+.dark .welcome-icon{color:#f1b745}
