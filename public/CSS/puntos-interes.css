@@ -1,0 +1,11 @@
+.poi-marker{display:grid;place-items:center;border:2px solid #fff;border-radius:50%;color:#fff;background:#416582;box-shadow:0 2px 7px #0007}
+.poi-marker svg{width:20px;height:20px}
+.poi-marker--bomberos{background:#bc4535}
+.poi-marker--policia{background:#245a91}
+.poi-marker--hospital{background:#bd3e59}
+.poi-marker--banco{background:#70588c}
+.poi-marker--municipal{background:#796536}
+.poi-marker--educacion{background:#307861}
+.poi-popup{font:13px/1.5 system-ui,sans-serif}
+.poi-popup strong,.poi-popup span{display:block}
+.poi-popup span{color:#617282}

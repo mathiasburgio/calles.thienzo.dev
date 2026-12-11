@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142d4c">
+  <title>Panel de calles | Roque Pérez</title>
+  <link rel="icon" type="image/svg+xml" href="/IMG/mapa-lupa.svg">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/vendor/maplibre/maplibre-gl.css">
+  <link rel="stylesheet" href="/CSS/panel.css">
+  <link rel="stylesheet" href="/CSS/puntos-interes.css">
+  <link rel="stylesheet" href="/CSS/sentido-animado.css">
+  <script type="importmap">{"imports":{"leaflet":"/vendor/leaflet/leaflet-src.esm.js","maplibre-gl":"/vendor/maplibre/maplibre-gl.mjs"}}</script>
+  <script type="module" src="/JS/panel.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-icon" aria-hidden="true"><img src="/IMG/mapa-lupa.svg" alt=""></span><span><small>ROQUE PÉREZ</small><strong>Mapa de calles</strong></span></a>
+    <span class="topbar-divider"></span><span class="topbar-title">Panel de gestión</span>
+    <a class="back-link" href="/">↗ <span>Ver mapa público</span></a>
+    <form action="/logout" method="post"><button class="logout-button" type="submit">Cerrar sesión</button></form>
+  </header>
+  <main class="page">
+    <div class="backup-toolbar" aria-label="Copia de seguridad">
+      <button type="button" id="backup-download" class="button button-outline">Descargar copia</button>
+      <button type="button" id="backup-restore" class="button button-outline">Restaurar copia</button>
+      <input type="file" id="backup-file" accept=".json,application/json" hidden>
+      <span id="backup-feedback" class="backup-feedback" role="status" aria-live="polite"></span>
+    </div>
+    <div id="database-notice" class="alert" role="status" hidden><strong>La base de datos no está conectada.</strong> El mapa se puede explorar, pero necesitás configurar MongoDB para guardar versiones y tramos.</div>
+    <div class="workspace">
+      <aside class="sidebar card">
+        <div class="panel-tabs" role="tablist" aria-label="Administrar el mapa">
+          <button type="button" id="tab-versiones" class="panel-tab" data-tab="versiones" role="tab" aria-selected="true" aria-controls="panel-versiones">Versiones</button>
+          <button type="button" id="tab-interes" class="panel-tab" data-tab="interes" role="tab" aria-selected="false" aria-controls="panel-interes" tabindex="-1">Puntos de interés</button>
+          <button type="button" id="tab-tramos" class="panel-tab" data-tab="tramos" role="tab" aria-selected="false" aria-controls="panel-tramos" tabindex="-1">Tramos</button>
+        </div>
+
+        <section id="panel-versiones" class="tab-panel" role="tabpanel" aria-labelledby="tab-versiones">
+          <h2>Versiones</h2>
+          <p class="section-subtitle">Cada versión suma cambios a la anterior.</p>
+          <form id="version-form" class="version-form"><label for="version-name">Nueva versión</label><input id="version-name" maxlength="80" required placeholder="Ej.: Mapa base, 2017…"><button class="button button-primary" id="create-version" type="submit">＋ Crear versión</button></form>
+          <p class="list-label">HISTORIAL <span>ORDEN DE CREACIÓN</span></p>
+          <div id="versions-list" class="versions-list"><div class="empty">Todavía no hay versiones.<br>Creá primero tu <strong>Mapa base</strong>.</div></div>
+          <div class="side-tip"><span>ⓘ</span><p>Crealas en orden cronológico. La primera representa el punto de partida.</p></div>
+          <div class="sidebar-section"><div class="card-title"><h3>Cambios de esta versión</h3><span id="changes-count" class="count">0</span></div><div id="changes-list" class="changes-list"><div class="empty">Los cambios de la versión aparecerán acá.</div></div></div>
+        </section>
+
+        <section id="panel-interes" class="tab-panel" role="tabpanel" aria-labelledby="tab-interes" hidden>
+          <h2 id="interest-title">Puntos de interés</h2>
+          <form id="interest-form">
+            <div class="interest-fields">
+              <div><label for="interest-name">Nombre del lugar</label><input id="interest-name" maxlength="120" required placeholder="Ej.: Bomberos Voluntarios"></div>
+              <div><label for="interest-type">Categoría</label><select id="interest-type" required><option value="">Elegí una categoría</option><option value="bomberos">Bomberos</option><option value="policia">Policía</option><option value="hospital">Hospital / salud</option><option value="banco">Banco</option><option value="municipal">Municipal</option><option value="educacion">Educación</option></select></div>
+              <div><label for="interest-address">Dirección <span>(opcional)</span></label><input id="interest-address" maxlength="160" placeholder="Calle y número"></div>
+            </div>
+            <div class="interest-actions">
+              <button type="button" id="choose-interest-location" class="button button-outline">⌖ Elegir ubicación en el mapa</button>
+              <div class="form-actions"><button type="submit" id="save-interest" class="button button-primary" disabled>Guardar punto</button><button type="button" id="cancel-interest" class="text-button" hidden>Cancelar edición</button></div>
+            </div>
+          </form>
+          <p id="interest-feedback" class="feedback" role="status" aria-live="polite"></p>
+          <div class="sidebar-section"><h3>Lugares cargados</h3><div id="interest-list" class="interest-list"><div class="empty">Cargando puntos de interés…</div></div></div>
+        </section>
+
+        <section id="panel-tramos" class="tab-panel" role="tabpanel" aria-labelledby="tab-tramos" hidden>
+          <div class="card-title"><h2 id="form-title">Agregar un tramo</h2><span class="step-pill">A → B</span></div>
+          <p class="section-subtitle">Seleccioná los extremos en el sentido de circulación.</p>
+          <label for="segment-version">Versión</label><select id="segment-version" disabled><option value="">Sin versiones disponibles</option></select>
+          <form id="segment-form"><div class="point-grid"><div class="point-box"><span class="point-icon point-a">A</span><div><strong>Punto de inicio</strong><small id="point-a-label">Sin seleccionar</small></div></div><div class="point-box"><span class="point-icon point-b">B</span><div><strong>Punto de final</strong><small id="point-b-label">Sin seleccionar</small></div></div></div>
+            <label for="street-name">Nombre de la calle</label><input id="street-name" maxlength="100" required placeholder="Ej.: Belgrano">
+            <div class="two-fields"><div><label for="street-direction">Sentido de circulación</label><select id="street-direction"><option value="unico">Un solo sentido: A → B</option><option value="doble">Doble sentido: A ↔ B</option></select></div></div>
+            <label class="visibility-option"><input type="checkbox" id="street-always-visible"> Mostrar siempre el sentido en el mapa</label>
+            <div class="two-fields"><div><label for="start-street">Esquina de inicio <span>(opcional)</span></label><input id="start-street" maxlength="100" placeholder="Calle transversal"></div><div><label for="end-street">Esquina de final <span>(opcional)</span></label><input id="end-street" maxlength="100" placeholder="Calle transversal"></div></div>
+            <p class="form-note">Un clic ajusta el punto a una esquina o extremo de OpenStreetMap. Con doble clic podés colocarlo exactamente donde quieras. El trazado se dibuja en línea recta; revisá los nombres y el sentido antes de guardar.</p>
+            <div class="form-actions"><button type="submit" id="save-segment" class="button button-primary" disabled>Guardar tramo</button><button type="button" id="reverse-points" class="button button-outline">⇄ Invertir sentido</button><button type="button" id="cancel-edit" class="text-button" hidden>Cancelar edición</button></div>
+          </form>
+          <div class="sidebar-section"><h3>Tramos de esta versión</h3><p class="section-subtitle">Elegí uno para editarlo o retirarlo.</p><div id="segments-list" class="segments-list"><div class="empty">Seleccioná una versión.</div></div></div>
+        </section>
+        <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+      </aside>
+      <section class="editor" aria-label="Mapa de Roque Pérez">
+        <div class="map-card card"><div class="map-head"><div><span class="section-icon">◇</span><strong>Mapa de Roque Pérez</strong></div><div class="map-actions"><label class="segments-toggle" for="show-active-segments"><input type="checkbox" id="show-active-segments"> Mostrar tramos activos</label><button type="button" id="reset-map" class="text-button">⌖ Centrar</button></div></div><div id="panel-map" aria-label="Mapa de Roque Pérez"></div><div class="map-help"><span id="map-instruction">Seleccioná una versión para ver sus tramos.</span><button type="button" id="reset-points" class="text-button" hidden>Limpiar puntos</button></div></div>
+        <div id="map-error" class="alert" role="alert" hidden>No se pudo cargar el mapa. Revisá tu conexión a internet.</div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

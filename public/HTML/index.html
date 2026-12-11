@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#142d4c">
+  <title>Mapa de calles | Roque Pérez</title>
+  <link rel="icon" type="image/svg+xml" href="/IMG/mapa-lupa.svg">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/vendor/maplibre/maplibre-gl.css">
+  <link rel="stylesheet" href="/CSS/style.css">
+  <link rel="stylesheet" href="/CSS/puntos-interes.css">
+  <link rel="stylesheet" href="/CSS/sentido-animado.css">
+  <script type="importmap">{"imports":{"leaflet":"/vendor/leaflet/leaflet-src.esm.js","maplibre-gl":"/vendor/maplibre/maplibre-gl.mjs"}}</script>
+  <script type="module" src="/JS/main.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="brand-mark" aria-hidden="true"><img src="/IMG/mapa-lupa.svg" alt=""></div>
+    <div class="brand"><span>ROQUE PÉREZ</span><strong>Mapa de calles</strong></div>
+    <span class="header-divider" aria-hidden="true"></span>
+    <p class="header-caption">Consultá el sentido de las calles y sus cambios.</p>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false"><span class="theme-icon" aria-hidden="true">◐</span><span id="theme-label">Modo oscuro</span></button>
+  </header>
+
+  <main class="layout">
+    <section class="version-selector" aria-label="Versiones del mapa">
+      <div id="version-buttons" class="version-buttons" role="group" aria-label="Elegir versión del mapa"></div>
+      <label class="version-select-label" for="version-select">Versión del mapa</label>
+      <select id="version-select" class="version-select" aria-label="Elegir versión del mapa" disabled><option>Cargando versiones…</option></select>
+      <p id="version-message" class="version-message" role="status">Cargando versiones…</p>
+      <div id="street-detail" class="street-detail" role="status" aria-live="polite" hidden></div>
+    </section>
+    <section class="map-card" aria-label="Mapa interactivo de Roque Pérez">
+      <div id="map" aria-label="Mapa interactivo. Usá los controles para acercar o alejar." tabindex="0"></div>
+      <div id="map-error" class="map-error" role="alert" hidden>No se pudo cargar el mapa. Revisá tu conexión y volvé a intentarlo.</div>
+      <div id="points-error" class="map-error" role="status" hidden>No se pudieron cargar los puntos de interés.</div>
+    </section>
+    <p class="visually-hidden" id="direction-status" role="status" aria-live="polite"></p>
+  </main>
+  <footer class="footer">
+    <div class="footer-credit">Creado por <strong>Mathias Burgio</strong></div>
+    <nav class="footer-contacts" aria-label="Contacto">
+      <a href="https://wa.me/5492227571951" target="_blank" rel="noopener noreferrer">WhatsApp · +54 9 2227 57 1951</a>
+      <a href="https://www.instagram.com/mathias.burgio/" target="_blank" rel="noopener noreferrer">Instagram · @mathias.burgio</a>
+    </nav>
+  </footer>
+</body>
+</html>
